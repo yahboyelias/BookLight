@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screen Reading Light</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Set the custom font and ensure the body fills the viewport */
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Prevent scrolling when the overlay is active */
+            background-color: #000; /* Set background dark for better effect */
+        }
+
+        /* The book light overlay */
+        #light-overlay {
+            /* Fixed and full screen, positioned above everything */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            /* Use a warm, soft color (subtle yellow/orange) */
+            background-color: #ffe8cc; 
+            pointer-events: none; /* Allows clicks to pass through to the controls beneath it (if they were positioned differently). Not strictly necessary here, but good practice for overlays. */
+            z-index: 10;
+            transition: opacity 0.1s ease-out; /* Smooth transition for brightness changes */
+        }
+
+        /* The control panel should stay on top of the black body background */
+        #control-panel {
+            position: fixed;
+            bottom: 5vh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20; /* Ensure controls are above the overlay */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 
+      THE VIRTUAL BOOK LIGHT OVERLAY 
+      This element is fixed, full-screen, and its opacity is controlled by the slider.
+    -->
+    <div id="light-overlay" class="opacity-50"></div>
+
+    <!-- 
+      CONTROL PANEL 
+      A small, unobtrusive panel to adjust the brightness.
+    -->
+    <div id="control-panel" class="p-4 bg-gray-800/90 backdrop-blur-sm shadow-2xl rounded-xl max-w-xs w-full text-white flex flex-col items-center">
+        <div class="text-sm font-semibold mb-2 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1 text-yellow-300" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.458 4.908a1 1 0 01-1.127.021 5.975 5.975 0 01-5.118-4.148 1 1 0 01.442-.962 1 1 0 011.127.021 4.973 4.973 0 004.288 3.491 1 1 0 01.962.442zM15 10a1 1 0 11-2 0 1 1 0 012 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zM5 10a1 1 0 11-2 0 1 1 0 012 0z" clip-rule="evenodd" />
+            </svg>
+            <span class="text-yellow-200">Book Light Brightness</span>
+        </div>
+        
+        <input 
+            type="range" 
+            id="brightness-slider" 
+            min="0" 
+            max="100" 
+            value="50" 
+            class="w-full h-2 bg-yellow-700 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-opacity-50"
+        >
+        
+        <p id="current-brightness" class="mt-2 text-xs text-gray-400">50% Brightness</p>
+        <p class="mt-4 text-xs text-gray-500">Keep the window maximized to cover your space.</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('brightness-slider');
+            const overlay = document.getElementById('light-overlay');
+            const brightnessText = document.getElementById('current-brightness');
+
+            /**
+             * Updates the opacity of the light overlay based on the slider value.
+             * @param {number} value - The slider value (0 to 100).
+             */
+            const updateBrightness = (value) => {
+                // Convert slider value (0-100) to opacity (0.0-1.0)
+                const opacity = value / 100;
+                overlay.style.opacity = opacity;
+                brightnessText.textContent = `${value}% Brightness`;
+            };
+
+            // Set initial brightness based on the default slider value
+            updateBrightness(parseInt(slider.value));
+
+            // Listen for slider input changes (fires continuously while dragging)
+            slider.addEventListener('input', (event) => {
+                const value = parseInt(event.target.value);
+                updateBrightness(value);
+            });
+            
+            // Log message for user
+            console.log("Screen Reading Light Initialized. Adjust the slider to change brightness.");
+        });
+    </script>
+</body>
+</html>
